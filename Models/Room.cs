@@ -62,7 +62,7 @@ namespace Testing_project.Models
             text += "\n";
         }
 
-        text += "Exits: ";
+        text += "Ga naar: ";
         foreach (var e in Exits.Keys)
         {
             text += e + " ";

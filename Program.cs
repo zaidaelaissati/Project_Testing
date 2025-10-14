@@ -1,31 +1,36 @@
 ﻿using System;
 using Testing_project.Models;
 
-namespace Testing_project
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        bool playing = true;
+
+        while (playing)
         {
+            // Start een nieuwe wereld
             Rooms world = GameSetup.Create();
+            bool alive = true;
 
             Console.WriteLine("Welkom bij het Mini Text Adventure!");
-            Console.WriteLine("Typ 'help' voor een lijst met commando’s.\n");
+            Console.WriteLine("Typ 'help' voor commando’s.\n");
 
-            bool playing = true;
-            while (playing)
+            while (alive)
             {
                 Console.Write("> ");
                 string input = Console.ReadLine().Trim().ToLower();
 
                 if (input == "quit")
                 {
-                    Console.WriteLine("Spel afgesloten.");
+                    alive = false;
                     playing = false;
+                    Console.WriteLine("Bedankt voor het spelen!");
                 }
                 else if (input == "help")
                 {
-                    Console.WriteLine("Commando’s:");
+                    Console.WriteLine("Beschikbare commando’s:");
+                  
                     Console.WriteLine("help - toon deze lijst");
                     Console.WriteLine("look - beschrijf de kamer");
                     Console.WriteLine("inventory - toon je spullen");
@@ -44,18 +49,20 @@ namespace Testing_project
                 }
                 else if (input.StartsWith("go "))
                 {
-                    string dir = input.Substring(3);
-                    Direction direction;
-                    if (dir == "n") direction = Direction.North;
-                    else if (dir == "e") direction = Direction.East;
-                    else if (dir == "s") direction = Direction.South;
-                    else if (dir == "w") direction = Direction.West;
+                    string dirStr = input.Substring(3);
+                    Direction dir;
+
+                    if (dirStr == "n") dir = Direction.North;
+                    else if (dirStr == "e") dir = Direction.East;
+                    else if (dirStr == "s") dir = Direction.South;
+                    else if (dirStr == "w") dir = Direction.West;
                     else
                     {
-                        Console.WriteLine("Ongeldige richting.");
+                        Console.WriteLine("Ongeldige richting. Gebruik n/e/s/w.");
                         continue;
                     }
-                    world.Go(direction);
+
+                    alive = world.Go(dir); // Go geeft terug of speler leeft
                 }
                 else if (input.StartsWith("take "))
                 {
@@ -64,11 +71,28 @@ namespace Testing_project
                 }
                 else if (input == "fight")
                 {
-                    world.Fight();
+                    alive = world.Fight(); // Fight geeft terug of speler leeft
                 }
                 else
                 {
-                    Console.WriteLine("Onbekend commando. Typ 'help' voor hulp.");
+                    Console.WriteLine("Onbekend commando. Typ 'help'");
+                }
+
+                // Controleer of de speler dood of gewonnen is
+                if (!alive)
+                {
+                    Console.WriteLine("\nWil je opnieuw spelen? (ja/nee)");
+                    string again = Console.ReadLine().Trim().ToLower();
+                    if (again == "ja")
+                    {
+                        Console.WriteLine("Het spel wordt opnieuw gestart...\n");
+                        break; // start nieuwe ronde
+                    }
+                    else
+                    {
+                        playing = false;
+                        Console.WriteLine("Bedankt voor het spelen!");
+                    }
                 }
             }
         }
