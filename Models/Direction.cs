@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿// ==========================
+// Models/Direction.cs
+// ==========================
+using System;
+
 
 namespace Testing_project.Models
 {
-    internal class Direction
-    {
-    }
+    /// <summary>
+    /// Simple 4-way direction helper.
+    /// </summary>
+    public enum Direction { North, East, South, West }
 }

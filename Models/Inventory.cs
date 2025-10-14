@@ -1,12 +1,23 @@
-﻿using System;
+﻿// ==========================
+// Models/Inventory.cs
+// ==========================
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace Testing_project.Models
 {
-    internal class Inventory
+    /// <summary>
+    /// Super-simple inventory that stores item IDs (e.g., "key", "sword").
+    /// </summary>
+    public class Inventory
     {
+        private readonly HashSet<string> _items = new(StringComparer.OrdinalIgnoreCase);
+
+
+        public bool Has(string itemId) => _items.Contains(itemId);
+        public bool Add(string itemId) => _items.Add(itemId);
+        public bool Remove(string itemId) => _items.Remove(itemId);
+        public IEnumerable<string> All => _items;
     }
 }
