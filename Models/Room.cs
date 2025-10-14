@@ -1,70 +1,74 @@
-﻿// ==========================
-// Models/Room.cs
-// ==========================
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
-
+﻿using Testing_project.Models;
 namespace Testing_project.Models
 {
-    /// <summary>
-    /// A place in the world. Holds exits, a description, and simple flags for special behavior.
-    /// Items are represented by their string IDs for simplicity (e.g., "key", "sword").
-    /// </summary>
     public class Room
+{
+    public string Id;
+    public string Name;
+    public string Description;
+
+    public bool IsDeadly = false;
+    public bool IsWinRoom = false;
+    public bool IsLocked = false;
+    public string RequiredItemId = "";
+    public bool HasMonster = false;
+    public bool MonsterAlive = false;
+
+    public Dictionary<Direction, Room> Exits = new Dictionary<Direction, Room>();
+    public List<Item> Items = new List<Item>();
+
+    public Room(string id, string name, string description)
     {
-        public string Id { get; }
-        public string Name { get; }
-        public string Description { get; set; }
+        Id = id;
+        Name = name;
+        Description = description;
+    }
 
+    public void AddExit(Direction dir, Room target)
+    {
+        Exits[dir] = target;
+    }
 
-        private readonly Dictionary<Direction, Room> _exits = new();
-        public IReadOnlyDictionary<Direction, Room> Exits => _exits;
+    public void AddItem(Item item)
+    {
+        Items.Add(item);
+    }
 
-
-        private readonly HashSet<string> _items = new(StringComparer.OrdinalIgnoreCase);
-        public IReadOnlyCollection<string> Items => _items;
-
-
-        // Special properties
-        public bool IsDeadly { get; set; } = false; // entering = instant death
-        public bool IsWinRoom { get; set; } = false; // entering = instant win (if accessible)
-        public bool IsLocked { get; set; } = false; // requires RequiredItemId to enter
-        public string? RequiredItemId { get; set; } = null; // e.g., "key"
-
-
-        // Monster support (only relevant for the monster room)
-        public bool HasMonster { get; set; } = false; // room contains a monster
-        public bool MonsterAlive { get; set; } = false; // whether the monster is still alive
-
-
-        public Room(string id, string name, string description)
+    public void RemoveItem(string id)
+    {
+        Item found = null;
+        foreach (var i in Items)
         {
-            Id = id;
-            Name = name;
-            Description = description;
+            if (i.Id == id)
+            {
+                found = i;
+                break;
+            }
+        }
+        if (found != null) Items.Remove(found);
+    }
+
+    public string Describe()
+    {
+        string text = "\n=== " + Name + " ===\n" + Description + "\n";
+
+        if (Items.Count > 0)
+        {
+            text += "Items: ";
+            foreach (var item in Items)
+            {
+                text += item.Id + " ";
+            }
+            text += "\n";
         }
 
-
-        public void AddExit(Direction dir, Room target) => _exits[dir] = target;
-        public bool TryGetExit(Direction dir, out Room? next) => _exits.TryGetValue(dir, out next);
-
-
-        public void AddItem(string itemId) => _items.Add(itemId);
-        public bool TakeItem(string itemId) => _items.Remove(itemId);
-
-
-        /// <summary>
-        /// Returns a simple, self-contained description used by a potential 'look' command.
-        /// </summary>
-        public string Describe()
+        text += "Exits: ";
+        foreach (var e in Exits.Keys)
         {
-            var exits = _exits.Count == 0 ? "none" : string.Join(", ", _exits.Keys);
-            var items = _items.Count == 0 ? "(none)" : string.Join(", ", _items.OrderBy(x => x));
-
-
-            var flags = new List<string>();
-            if (IsDeadly) flags.Add("deadly");
-            if (IsWinRoom) flags.Add("goal");
-            if (IsLocked && !string.IsNullOrWhiteSpace(RequiredItemId)) flags.Add($"locked: {RequiredItemId}");
+            text += e + " ";
+        }
+        text += "\n";
+        return text;
+    }
+}
+}

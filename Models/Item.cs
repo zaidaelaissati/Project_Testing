@@ -1,27 +1,15 @@
-﻿// ==========================
-// Models/Item.cs
-// ==========================
-using System;
-
-
-namespace Testing_project.Models
+﻿namespace Testing_project.Models
 {
-    /// <summary>
-    /// Minimal item type to keep things simple. We mostly use string IDs.
-    /// </summary>
+    // Een eenvoudig voorwerp in het spel
     public class Item
     {
-        public string Id { get; }
-        public string Name { get; }
+        public string Id;
+        public string Description;
 
-
-        public Item(string id, string name)
+        public Item(string id, string description)
         {
             Id = id;
-            Name = name;
+            Description = description;
         }
-
-
-        public override string ToString() => Id;
     }
 }

@@ -1,78 +1,141 @@
-﻿// ==========================
-// Models/Rooms.cs
-// ==========================
-using System;
+﻿using System;
 using System.Collections.Generic;
-
 
 namespace Testing_project.Models
 {
-    public enum MoveResult { Moved, Blocked, Locked, Dead, Win }
-    public enum FightResult { NoMonsterHere, NeedWeapon, AlreadyDefeated, Victory }
-
-
-    /// <summary>
-    /// The world manager. Knows all rooms and where the player is.
-    /// Decides if the player can move, whether restrictions apply, and handles fight.
-    /// </summary>
+    // Houdt bij waar de speler is en regelt de logica van beweging, vechten en winnen/verliezen
     public class Rooms
     {
-        public Room Current { get; private set; }
-        public IReadOnlyDictionary<string, Room> All { get; }
+        public Room Current;
+        private Inventory inventory;
 
-
-        public Rooms(Room start, IDictionary<string, Room> all)
+        public Rooms(Room startRoom, Dictionary<string, Room> allRooms)
         {
-            Current = start;
-            All = new Dictionary<string, Room>(all, StringComparer.OrdinalIgnoreCase);
+            Current = startRoom;
+            inventory = new Inventory();
+        }
+
+        public void Look()
+        {
+            Console.WriteLine(Current.Describe());
+            Console.WriteLine("Inventory: " + inventory.Describe());
+        }
+
+        public void ShowInventory()
+        {
+            Console.WriteLine("Je draagt: " + inventory.Describe());
         }
 
 
-        /// <summary>
-        /// Try to go in a direction. Uses hasItem("key") to check simple requirements.
-        /// Important rule: leaving the monster room while the monster lives causes death.
-        /// </summary>
-        public (MoveResult result, string message) Go(Direction direction, Func<string, bool> hasItem)
+        public bool Go(Direction dir)
         {
-            // Rule: if leaving a monster room while monster is alive -> death
-            if (Current.HasMonster && Current.MonsterAlive)
+            if (!Current.Exits.ContainsKey(dir))
             {
-                return (MoveResult.Dead, "You try to flee while the monster is alive… and it gets you. Game over.");
+                Console.WriteLine("Je kan daar niet heen.");
+                return true; // speler leeft nog
             }
 
+            Room next = Current.Exits[dir];
 
-            if (!Current.TryGetExit(direction, out var next) || next == null)
-            {
-                return (MoveResult.Blocked, "You cannot go that way.");
-            }
-
-
-            // Check lock (e.g., the northern goal room that needs a key)
+            // Deur logica
             if (next.IsLocked)
             {
-                var needed = next.RequiredItemId ?? string.Empty;
-                if (needed == string.Empty || !hasItem(needed))
+                Console.WriteLine("Je staat voor een gesloten deur.");
+                if (inventory.Has(next.RequiredItemId))
                 {
-                    return (MoveResult.Locked, needed == string.Empty
-                    ? "The way forward is locked."
-                    : $"The way is locked. You need: {needed}.");
+                    Console.WriteLine("Je hebt de sleutel! Wil je de deur openen? (ja/nee)");
+                    string antwoord = Console.ReadLine().Trim().ToLower();
+                    if (antwoord == "ja")
+                    {
+                        Console.WriteLine("Je gebruikt de sleutel en opent de deur...");
+                        Console.WriteLine("Proficiat, je hebt gewonnen!");
+                        return false; // spel eindigt (gewonnen)
+                    }
+                    else
+                    {
+                        Console.WriteLine("Je blijft voor de deur staan.");
+                        return true; // speler leeft nog
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("De deur is op slot. Je hebt geen sleutel.");
+                    return true; // speler leeft nog
                 }
             }
 
+            // Monsterkamer logica
+            if (Current.HasMonster && Current.MonsterAlive && dir != Direction.North)
+            {
+                Console.WriteLine("Het monster grijpt je aan terwijl je probeert te vluchten!");
+                Console.WriteLine("Je bent dood!");
+                return false; // speler dood, kan opnieuw starten
+            }
 
-            // Perform the move
+            // Normaal verplaatsen
             Current = next;
+            Console.WriteLine(Current.Describe());
 
-
-            // Check entering effects
             if (Current.IsDeadly)
-                return (MoveResult.Dead, "You step in and instantly realize your mistake… You are dead.");
-
+            {
+                Console.WriteLine("Je bent in een dodelijke kamer gevallen! Game over!");
+                return false; // speler dood
+            }
 
             if (Current.IsWinRoom)
-                return (MoveResult.Win, "The door opens. Light floods in. You win!");
+            {
+                Console.WriteLine("Je hebt gewonnen! Proficiat!");
+                return false; // gewonnen
+            }
 
-
-            return (MoveResult.Moved, $"You enter: {Current.Name}.");
+            return true; // speler leeft nog
         }
 
+
+
+        public void Take(string id)
+        {
+            Item found = null;
+            foreach (var i in Current.Items)
+            {
+                if (i.Id == id)
+                {
+                    found = i;
+                    break;
+                }
+            }
+
+            if (found == null)
+            {
+                Console.WriteLine("Dat item is hier niet.");
+                return;
+            }
+
+            inventory.Add(found);
+            Current.RemoveItem(id);
+            Console.WriteLine("Je neemt de " + id + ".");
+        }
+
+        public bool Fight()
+        {
+            if (!Current.HasMonster)
+            {
+                Console.WriteLine("Hier is niets om tegen te vechten.");
+                return true; // speler leeft nog
+            }
+
+            if (!inventory.Has("sword"))
+            {
+                Console.WriteLine("Je hebt geen zwaard! Het monster eet je op!");
+                Console.WriteLine("GAME OVER");
+                return false; // dood
+            }
+
+            Console.WriteLine("Je vecht moedig met het monster...");
+            Current.MonsterAlive = false;
+            Console.WriteLine("Het monster is verslagen!");
+            return true; // speler leeft
+        }
+
+    }
+}

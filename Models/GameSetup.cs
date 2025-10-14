@@ -1,97 +1,34 @@
-﻿// ==========================
-// Models/GameSetup.cs
-// ==========================
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace Testing_project.Models
 {
-    /// <summary>
-    /// Builds the world: rooms, items, and connections.
-    /// </summary>
+    // Maakt de kamers en verbindingen aan
     public static class GameSetup
     {
         public static Rooms Create()
         {
-            // 1) Make all rooms (explicit types, no 'var')
-            Room start = CreateStartRoom();
-            Room west = CreateWestRoom();
-            Room east = CreateEastRoom();
-            Room north = CreateNorthRoom();
-            Room south = CreateSouthRoom();
-            Room deeper = CreateDeeperRoom();
+            // Kamers maken
+            Room start = new Room("start", "Start", "Je staat in het midden van een mysterieus gangenstelsel.");
+            Room west = new Room("west", "Donkere Put", "Een diepe put opent zich onder je voeten...");
+            Room east = new Room("east", "Kleine item", "Er glimt iets in de hoek.");
+            Room north = new Room("north", "Gesloten Deur", "Een stevige deur met een slot.");
+            Room south = new Room("south", "Voorraadkamer", "Een paar oude kisten liggen hier.");
+            Room deeper = new Room("deeper", "Monsterkamer", "Je hoort gegrom in de duisternis...");
 
-            // 2) Place items
-            PlaceItems(east, south);
+            // Speciale eigenschappen
+            west.IsDeadly = true;
+            north.IsLocked = true;
+            north.RequiredItemId = "key";
+            north.IsWinRoom = true;
+            deeper.HasMonster = true;
+            deeper.MonsterAlive = true;
 
-            // 3) Connect rooms
-            ConnectRooms(start, west, east, north, south, deeper);
+            // Items plaatsen
+            east.AddItem(new Item("key", "Een oude sleutel"));
+            south.AddItem(new Item("sword", "Een roestig zwaard"));
 
-            // 4) Build index and create world manager
-            Dictionary<string, Room> all = BuildRoomIndex(start, west, east, north, south, deeper);
-            Rooms world = new Rooms(start, all);
-            return world;
-        }
-
-        // ----- Create rooms (each returns a Room) -----
-        private static Room CreateStartRoom()
-        {
-            Room room = new Room("start", "Start", "You are in the starting room.");
-            return room;
-        }
-
-        private static Room CreateWestRoom()
-        {
-            Room room = new Room("west", "Dark Pit", "A dark pit yawns before you.");
-            room.IsDeadly = true;
-            return room;
-        }
-
-        private static Room CreateEastRoom()
-        {
-            Room room = new Room("east", "Supply Nook", "Dusty shelves line the walls. Something glints.");
-            return room;
-        }
-
-        private static Room CreateNorthRoom()
-        {
-            Room room = new Room("north", "Locked Door", "A sturdy door blocks your way. It seems to require a key.");
-            room.IsLocked = true;
-            room.RequiredItemId = "key";
-            room.IsWinRoom = true;
-            return room;
-        }
-
-        private static Room CreateSouthRoom()
-        {
-            Room room = new Room("south", "Storage", "Crates and old gear are piled here.");
-            return room;
-        }
-
-        private static Room CreateDeeperRoom()
-        {
-            Room room = new Room("deeper", "Cavern", "A low, echoing cavern. You sense danger.");
-            room.HasMonster = true;
-            room.MonsterAlive = true;
-            return room;
-        }
-
-        // ----- Place items -----
-        private static void PlaceItems(Room east, Room south)
-        {
-            east.AddItem("key");
-            south.AddItem("sword");
-        }
-
-        // ----- Wire exits -----
-        private static void ConnectRooms(
-            Room start,
-            Room west,
-            Room east,
-            Room north,
-            Room south,
-            Room deeper)
-        {
+            // Verbindingen
             start.AddExit(Direction.West, west);
             start.AddExit(Direction.East, east);
             start.AddExit(Direction.North, north);
@@ -99,29 +36,20 @@ namespace Testing_project.Models
 
             south.AddExit(Direction.South, deeper);
             deeper.AddExit(Direction.North, south);
-
             east.AddExit(Direction.West, start);
             west.AddExit(Direction.East, start);
             north.AddExit(Direction.South, start);
-        }
 
-        // ----- Build lookup table -----
-        private static Dictionary<string, Room> BuildRoomIndex(
-            Room start,
-            Room west,
-            Room east,
-            Room north,
-            Room south,
-            Room deeper)
-        {
-            Dictionary<string, Room> all = new Dictionary<string, Room>(StringComparer.OrdinalIgnoreCase);
-            all[start.Id] = start;
-            all[west.Id] = west;
-            all[east.Id] = east;
-            all[north.Id] = north;
-            all[south.Id] = south;
-            all[deeper.Id] = deeper;
-            return all;
+            // Alles samenbrengen
+            Dictionary<string, Room> map = new Dictionary<string, Room>();
+            map.Add("start", start);
+            map.Add("west", west);
+            map.Add("east", east);
+            map.Add("north", north);
+            map.Add("south", south);
+            map.Add("deeper", deeper);
+
+            return new Rooms(start, map);
         }
     }
 }
