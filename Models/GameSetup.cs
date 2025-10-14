@@ -1,12 +1,55 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Testing_project.Models
 {
-    internal class GameSetup
+    // Maakt de kamers en verbindingen aan
+    public static class GameSetup
     {
+        public static Rooms Create()
+        {
+            // Kamers maken
+            Room start = new Room("start", "Start", "Je staat in het midden van een mysterieus gangenstelsel.");
+            Room west = new Room("west", "Donkere Put", "Een diepe put opent zich onder je voeten...");
+            Room east = new Room("east", "Kleine item", "Er glimt iets in de hoek.");
+            Room north = new Room("north", "Gesloten Deur", "Een stevige deur met een slot.");
+            Room south = new Room("south", "Voorraadkamer", "Een paar oude kisten liggen hier.");
+            Room deeper = new Room("deeper", "Monsterkamer", "Je hoort gegrom in de duisternis...");
+
+            // Speciale eigenschappen
+            west.IsDeadly = true;
+            north.IsLocked = true;
+            north.RequiredItemId = "key";
+            north.IsWinRoom = true;
+            deeper.HasMonster = true;
+            deeper.MonsterAlive = true;
+
+            // Items plaatsen
+            east.AddItem(new Item("key", "Een oude sleutel"));
+            south.AddItem(new Item("sword", "Een roestig zwaard"));
+
+            // Verbindingen
+            start.AddExit(Direction.West, west);
+            start.AddExit(Direction.East, east);
+            start.AddExit(Direction.North, north);
+            start.AddExit(Direction.South, south);
+
+            south.AddExit(Direction.South, deeper);
+            deeper.AddExit(Direction.North, south);
+            east.AddExit(Direction.West, start);
+            west.AddExit(Direction.East, start);
+            north.AddExit(Direction.South, start);
+
+            // Alles samenbrengen
+            Dictionary<string, Room> map = new Dictionary<string, Room>();
+            map.Add("start", start);
+            map.Add("west", west);
+            map.Add("east", east);
+            map.Add("north", north);
+            map.Add("south", south);
+            map.Add("deeper", deeper);
+
+            return new Rooms(start, map);
+        }
     }
 }
