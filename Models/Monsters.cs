@@ -13,13 +13,24 @@ public class Monsters
 
     public string Id;
     public string Name;
+    public string RequiredWeapon { get; set; }
+
 
     public Monsters(string id, string name)
     {
         Id = id;
         Name = name;
+        RequiredWeapon = null;
     }
-    
+
+
+    public Monsters(string id, string name, string requiredWeapon)
+    {
+        Id = id;
+        Name = name;
+        RequiredWeapon = requiredWeapon;
+    }
+
     public static Monsters GetRandomMonster()
     {
         Random random = new Random();

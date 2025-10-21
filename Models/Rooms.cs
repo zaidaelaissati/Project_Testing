@@ -65,9 +65,10 @@ namespace Testing_project.Models
             }
 
             // Monsterkamer logica
+            Monsters.GetRandomMonster();
             if (Current.HasMonster && Current.MonsterAlive && dir != Direction.North)
             {
-                Console.WriteLine("Het monster grijpt je aan terwijl je probeert te vluchten!");
+                Console.WriteLine( $"Het {Monsters.GetRandomMonster().Name} grijpt je aan terwijl je probeert te vluchten!");
                 Console.WriteLine("Je bent dood!");
                 return false; // speler dood, kan opnieuw starten
             }
@@ -93,12 +94,12 @@ namespace Testing_project.Models
 
 
 
-        public void Take(string id)
+        public void Take(string name)
         {
             Item found = null;
             foreach (var i in Current.Items)
             {
-                if (i.Id == id)
+                if (i.weapon.ToLower() == name.ToLower())  // match by weapon name, not Id
                 {
                     found = i;
                     break;
@@ -112,30 +113,35 @@ namespace Testing_project.Models
             }
 
             inventory.Add(found);
-            Current.RemoveItem(id);
-            Console.WriteLine("Je neemt de " + id + ".");
+            Current.RemoveItem(found.Id);  // remove by ID (works fine)
+            Console.WriteLine("Je neemt de " + found.weapon + ".");
         }
+
 
         public bool Fight()
         {
             if (!Current.HasMonster)
             {
                 Console.WriteLine("Hier is niets om tegen te vechten.");
-                return true; // speler leeft nog
+                return true;
             }
 
-            if (!inventory.Has("sword"))
+            Monsters monster = GameSetup.SelectedMonster;
+
+            if (!inventory.Has(GameSetup.SelectedWeapon.Id))
             {
-                Console.WriteLine("Je hebt geen zwaard! Het monster eet je op!");
+                Console.WriteLine("Je hebt geen " + GameSetup.SelectedWeapon.Id + "! Het " + monster.Name + " eet je op!");
                 Console.WriteLine("GAME OVER");
-                return false; // dood
+                return false;
             }
 
-            Console.WriteLine("Je vecht moedig met het monster...");
+            Console.WriteLine("Je vecht moedig met het " + monster.Name + "...");
             Current.MonsterAlive = false;
-            Console.WriteLine("Het monster is verslagen!");
-            return true; // speler leeft
+            Console.WriteLine("Het " + monster.Name + " is verslagen!");
+            return true;
         }
+
+
 
     }
 }

@@ -52,17 +52,16 @@ namespace Testing_project.Models
     {
         string text = "\n=== " + Name + " ===\n" + Description + "\n";
 
-        if (Items.Count > 0)
-        {
-            text += "Items: ";
-            foreach (var item in Items)
+            if (Items.Count > 0)
             {
-                text += item.Id + " ";
+                text += "Items: ";
+                foreach (var item in Items)
+                {
+                    text += item.weapon + " ";  // show the weapon name instead of the ID
+                }
+                text += "\n";
             }
-            text += "\n";
-        }
-
-        text += "Ga naar: ";
+            text += "Ga naar: ";
         foreach (var e in Exits.Keys)
         {
             text += e + " ";

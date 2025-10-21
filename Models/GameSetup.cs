@@ -6,8 +6,17 @@ namespace Testing_project.Models
     // Maakt de kamers en verbindingen aan
     public static class GameSetup
     {
+
+        public static Monsters SelectedMonster;
+        public static Item SelectedWeapon;
+
+
         public static Rooms Create()
         {
+
+            SelectedMonster = Monsters.GetRandomMonster();
+            SelectedWeapon = Item.GetRandomItem();
+
             // Kamers maken
             Room start = new Room("start", "Start", "Je staat in het midden van een mysterieus gangenstelsel.");
             Room west = new Room("west", "Donkere Put", "Een diepe put opent zich onder je voeten...");
@@ -26,7 +35,8 @@ namespace Testing_project.Models
 
             // Items plaatsen
             east.AddItem(new Item("key", "Een oude sleutel"));
-            south.AddItem(new Item("sword", "Een roestig zwaard"));
+            south.AddItem(SelectedWeapon);
+
 
             // Verbindingen
             start.AddExit(Direction.West, west);
