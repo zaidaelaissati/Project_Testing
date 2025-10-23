@@ -20,7 +20,7 @@ namespace Testing_project.Models
             // Kamers maken
             Room start = new Room("start", "Start", "Je staat in het midden van een mysterieus gangenstelsel.");
             Room west = new Room("west", "Donkere Put", "Een diepe put opent zich onder je voeten...");
-            Room east = new Room("east", "Kleine item", "Er glimt iets in de hoek.");
+            Room east = new Room("east", "Kleine item ","Er glimt iets in de hoek.\nWil je de sleutel pakken? zo ja? typ: 'take sleutel'", true);
             Room north = new Room("north", "Gesloten Deur", "Een stevige deur met een slot.");
             Room south = new Room("south", "Voorraadkamer", "Een paar oude kisten liggen hier.");
             Room deeper = new Room("deeper", "Monsterkamer", "Je hoort gegrom in de duisternis...");
@@ -34,7 +34,7 @@ namespace Testing_project.Models
             deeper.MonsterAlive = true;
 
             // Items plaatsen
-            east.AddItem(new Item("key", "Een oude sleutel"));
+            east.AddItem(new Item("key", "sleutel"));
             south.AddItem(SelectedWeapon);
 
 

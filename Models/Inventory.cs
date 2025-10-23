@@ -35,6 +35,11 @@ namespace Testing_project.Models
             }
             return text.Trim();
         }
+        public bool HasAnyWeapon()
+        {
+            return items.Count > 0;
+        }
+
 
     }
 }

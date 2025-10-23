@@ -35,7 +35,7 @@ class Program
                     Console.WriteLine("look - beschrijf de kamer");
                     Console.WriteLine("inventory - toon je spullen");
                     Console.WriteLine("go n|e|s|w - beweeg in een richting");
-                    Console.WriteLine("take <id> - neem een item op");
+                    Console.WriteLine("take <item> - neem een item op");
                     Console.WriteLine("fight - vecht als er een monster is");
                     Console.WriteLine("quit - stop het spel");
                 }
@@ -58,7 +58,7 @@ class Program
                     else if (dirStr == "w") dir = Direction.West;
                     else
                     {
-                        Console.WriteLine("Ongeldige richting. Gebruik n/e/s/w.");
+                        Console.WriteLine("Ongeldige richting. Gebruik go n/e/s/w.");
                         continue;
                     }
 
@@ -81,18 +81,43 @@ class Program
                 // Controleer of de speler dood of gewonnen is
                 if (!alive)
                 {
-                    Console.WriteLine("\nWil je opnieuw spelen? (ja/nee)");
-                    string again = Console.ReadLine().Trim().ToLower();
-                    if (again == "ja")
+                    //Console.WriteLine("\nWil je opnieuw spelen? (ja/nee)");
+                    //string again = Console.ReadLine().Trim().ToLower();
+                    //if (again == "ja")
+                    //{
+                    //    Console.WriteLine("Het spel wordt opnieuw gestart...\n");
+                    //    break; // start nieuwe ronde
+                    //}
+                    //else
+                    //{
+                    //    playing = false;
+                    //    Console.WriteLine("Bedankt voor het spelen!");
+                    //}
+
+                    while (true)
                     {
-                        Console.WriteLine("Het spel wordt opnieuw gestart...\n");
-                        break; // start nieuwe ronde
+                        Console.WriteLine("\nWil je opnieuw spelen? (ja/nee)");
+                        Console.Write("> ");
+                        string again = Console.ReadLine().Trim().ToLower();
+
+                        if (again == "ja")
+                        {
+                            Console.WriteLine("Het spel wordt opnieuw gestart...\n");
+                            break; // start nieuwe ronde (gaat terug naar while(playing))
+                        }
+                        else if (again == "nee")
+                        {
+                            Console.WriteLine("Bedankt voor het spelen!");
+                            playing = false;
+                            break; // breek uit beide lussen
+                        }
+                        else
+                        {
+                            Console.WriteLine("Ongeldig antwoord. Typ 'ja' of 'nee'.");
+                        }
                     }
-                    else
-                    {
-                        playing = false;
-                        Console.WriteLine("Bedankt voor het spelen!");
-                    }
+
+
                 }
             }
         }
