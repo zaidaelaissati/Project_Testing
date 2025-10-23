@@ -13,17 +13,17 @@ namespace Testing_project.Models
     public string RequiredItemId = "";
     public bool HasMonster = false;
     public bool MonsterAlive = false;
-    public bool hasKey = false;
+  
 
     public Dictionary<Direction, Room> Exits = new Dictionary<Direction, Room>();
     public List<Item> Items = new List<Item>();
 
-    public Room(string id, string name, string description, bool hasKey = false)
+    public Room(string id, string name, string description)
         {
             Id = id;
             Name = name;
             Description = description;
-            this.hasKey = (bool) hasKey;
+        
         }
 
         public void AddExit(Direction dir, Room target)
