@@ -3,13 +3,29 @@
     // Een eenvoudig voorwerp in het spel
     public class Item
     {
-        public string Id;
-        public string Description;
+        private static List<Item> items = new List<Item>
+        {
+            new Item("001", "Iron Sword"),
+            new Item("002", "Wooden Bow"),
+            new Item("003", "Steel Axe"),
+            new Item("004", "Poison Dagger"),
+            new Item("005", "Fire Staff")
+        };
 
-        public Item(string id, string description)
+        public string Id;
+        public string weapon;
+
+        public Item(string id, string weapon)
         {
             Id = id;
-            Description = description;
+            this.weapon = weapon;
+        }
+        
+        public static Item GetRandomItem()
+        {
+            Random random = new Random();
+            int index = random.Next(items.Count);
+            return items[index];
         }
     }
 }

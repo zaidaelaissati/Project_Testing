@@ -13,18 +13,20 @@ namespace Testing_project.Models
     public string RequiredItemId = "";
     public bool HasMonster = false;
     public bool MonsterAlive = false;
+  
 
     public Dictionary<Direction, Room> Exits = new Dictionary<Direction, Room>();
     public List<Item> Items = new List<Item>();
 
     public Room(string id, string name, string description)
-    {
-        Id = id;
-        Name = name;
-        Description = description;
-    }
+        {
+            Id = id;
+            Name = name;
+            Description = description;
+        
+        }
 
-    public void AddExit(Direction dir, Room target)
+        public void AddExit(Direction dir, Room target)
     {
         Exits[dir] = target;
     }
@@ -48,27 +50,88 @@ namespace Testing_project.Models
         if (found != null) Items.Remove(found);
     }
 
-    public string Describe()
-    {
-        string text = "\n=== " + Name + " ===\n" + Description + "\n";
-
-        if (Items.Count > 0)
+        public string Describe()
         {
-            text += "Items: ";
-            foreach (var item in Items)
+            //oud
+            /* string text = "\n=== " + Name + " ===\n";
+
+             if (HasMonster && MonsterAlive)
+             {
+                 text += Description + "\n";
+
+             }
+             if (HasMonster && !MonsterAlive)
+             {
+                 text += "Er is hier niets  \n";
+             }    
+
+             if (IsDeadly)
+             {
+                 //text += "\nJe bent in een dodelijke kamer gevallen! Game over!\n";
+                 return text;
+             }
+             if (Items.Count > 0)
+             {
+
+
+
+
+                 text += "Items: ";
+                 foreach (var item in Items)
+                 {
+                     text += item.weapon + " ";  // show the weapon name instead of the ID
+                 }
+                 text += "\n";
+             }
+             text += "Ga naar: ";
+         foreach (var e in Exits.Keys)
+         {
+             text += e + " ";
+         }
+         text += "\n";
+         return text;*/
+
+            string text = "\n=== " + Name + " ===\n";
+
+            if (HasMonster)
             {
-                text += item.Id + " ";
+                if (MonsterAlive)
+                {
+                    text += Description + "\n"; // monster leeft
+                                                // toon exits normaal
+                    text += "Ga naar: ";
+                    foreach (var e in Exits.Keys)
+                        text += e + " ";
+                    text += "\n";
+                }
+                else
+                {
+                    text += "Er is hier niets.\n"; // monster dood
+                                                   // NIET meer de exits tonen als monster dood is
+                }
             }
-            text += "\n";
-        }
+            else
+            {
+                // geen monster
+                text += Description + "\n";
+                text += "Ga naar: ";
+                foreach (var e in Exits.Keys)
+                    text += e + " ";
+                text += "\n";
+            }
 
-        text += "Ga naar: ";
-        foreach (var e in Exits.Keys)
-        {
-            text += e + " ";
+            if (IsDeadly)
+                return text;
+
+            if (Items.Count > 0)
+            {
+                text += "Items: ";
+                foreach (var item in Items)
+                    text += item.weapon + " ";
+                text += "\n";
+            }
+
+            return text;
         }
-        text += "\n";
-        return text;
     }
-}
 }

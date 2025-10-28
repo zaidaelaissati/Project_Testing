@@ -31,9 +31,15 @@ namespace Testing_project.Models
             string text = "";
             foreach (var item in items)
             {
-                text += item.Id + " ";
+                text += item.weapon + " ";   
             }
             return text.Trim();
         }
+        public bool HasAnyWeapon()
+        {
+            return items.Count > 0;
+        }
+
+
     }
 }
