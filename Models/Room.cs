@@ -52,44 +52,6 @@ namespace Testing_project.Models
 
         public string Describe()
         {
-            //oud
-            /* string text = "\n=== " + Name + " ===\n";
-
-             if (HasMonster && MonsterAlive)
-             {
-                 text += Description + "\n";
-
-             }
-             if (HasMonster && !MonsterAlive)
-             {
-                 text += "Er is hier niets  \n";
-             }    
-
-             if (IsDeadly)
-             {
-                 //text += "\nJe bent in een dodelijke kamer gevallen! Game over!\n";
-                 return text;
-             }
-             if (Items.Count > 0)
-             {
-
-
-
-
-                 text += "Items: ";
-                 foreach (var item in Items)
-                 {
-                     text += item.weapon + " ";  // show the weapon name instead of the ID
-                 }
-                 text += "\n";
-             }
-             text += "Ga naar: ";
-         foreach (var e in Exits.Keys)
-         {
-             text += e + " ";
-         }
-         text += "\n";
-         return text;*/
 
             string text = "\n=== " + Name + " ===\n";
 
@@ -127,7 +89,7 @@ namespace Testing_project.Models
             {
                 text += "Items: ";
                 foreach (var item in Items)
-                    text += item.weapon + " ";
+                    text += item.Weapon + " ";
                 text += "\n";
             }
 

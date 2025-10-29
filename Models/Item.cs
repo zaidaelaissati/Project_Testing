@@ -1,31 +1,22 @@
-﻿namespace Testing_project.Models
+﻿using System.Data;
+
+namespace Testing_project.Models
 {
     // Een eenvoudig voorwerp in het spel
     public class Item
     {
-        private static List<Item> items = new List<Item>
-        {
-            new Item("001", "Iron Sword"),
-            new Item("002", "Wooden Bow"),
-            new Item("003", "Steel Axe"),
-            new Item("004", "Poison Dagger"),
-            new Item("005", "Fire Staff")
-        };
-
-        public string Id;
-        public string weapon;
+      
+        public string Id { get; }
+        public string Weapon { get; }
 
         public Item(string id, string weapon)
         {
-            Id = id;
-            this.weapon = weapon;
+            Id = id ?? throw new ArgumentNullException(nameof(id));
+            Weapon = weapon ?? throw new ArgumentNullException(nameof(weapon));
         }
-        
-        public static Item GetRandomItem()
+        public override string ToString()
         {
-            Random random = new Random();
-            int index = random.Next(items.Count);
-            return items[index];
+            return $"{Id}: {Weapon}";
         }
     }
 }

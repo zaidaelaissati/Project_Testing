@@ -31,7 +31,7 @@ namespace Testing_project.Models
             string text = "";
             foreach (var item in items)
             {
-                text += item.weapon + " ";   
+                text += item.Weapon + " ";   
             }
             return text.Trim();
         }

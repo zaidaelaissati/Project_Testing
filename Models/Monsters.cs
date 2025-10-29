@@ -1,27 +1,21 @@
+using Testing_project.Models.Interfaces;
+
 namespace Testing_project.Models;
 
 public class Monsters
 {
-    private static List<Monsters> monsters = new List<Monsters>
-    {
-        new Monsters("M01", "Goblin"),
-        new Monsters("M02", "Orc"),
-        new Monsters("M03", "Slime"),
-        new Monsters("M04", "Dragon"),
-        new Monsters("M05", "Skeleton")
-    };
-
-    public string Id;
-    public string Name;
+    public string Id { get; }
+    public string Name { get; }
+    private readonly Random random;
     public string RequiredWeapon { get; set; }
 
 
     public Monsters(string id, string name)
     {
-        Id = id;
-        Name = name;
+        Id = id ?? throw new ArgumentNullException(nameof(id));
+        Name = name ?? throw new ArgumentNullException(nameof(name));
         RequiredWeapon = null;
-    }
+           }
 
 
     public Monsters(string id, string name, string requiredWeapon)
@@ -31,12 +25,9 @@ public class Monsters
         RequiredWeapon = requiredWeapon;
     }
 
-    public static Monsters GetRandomMonster()
+    public override string ToString()
     {
-        Random random = new Random();
-        int index = random.Next(monsters.Count);
-        return monsters[index];
+        return $"{Id}: {Name}";
     }
-   
 
 }

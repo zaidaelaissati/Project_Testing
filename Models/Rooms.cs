@@ -7,16 +7,24 @@ namespace Testing_project.Models
     // Houdt bij waar de speler is en regelt de logica van beweging, vechten en winnen/verliezen
     public class Rooms
     {
-        public Room Current;
-        private Inventory inventory;
+        public Room Start { get; }
+        public Room Current { get; private set; }
+        public Dictionary<string, Room> Map { get; }
+        private readonly Inventory inventory;
         
 
         public Rooms(Room startRoom, Dictionary<string, Room> allRooms)
         {
-            Current = startRoom;
+            Start = startRoom ?? throw new ArgumentNullException(nameof(startRoom));
+            Map = allRooms ?? throw new ArgumentNullException(nameof(allRooms));
+            Current = Start;
             inventory = new Inventory();
         }
-
+        
+        public void SetCurrentRoom(Room newRoom)
+        {
+            Current = newRoom;
+        }
         public void Look()
         {
             Console.WriteLine(Current.Describe());
@@ -45,19 +53,6 @@ namespace Testing_project.Models
                 Console.WriteLine("Je staat voor een gesloten deur.");
                 if (inventory.Has(next.RequiredItemId))
                 {
-                    //Console.WriteLine("Je hebt de sleutel! Wil je de deur openen? (ja/nee)");
-                    //string antwoord = Console.ReadLine().Trim().ToLower();
-                    //if (antwoord == "ja")
-                    //{
-                    //    Console.WriteLine("Je gebruikt de sleutel en opent de deur...");
-                    //    Console.WriteLine("Proficiat, je hebt gewonnen!");
-                    //    return false; // spel eindigt (gewonnen)
-                    //}
-                    //else 
-                    //{
-                    //    Console.WriteLine("Je blijft voor de deur staan.");
-                    //    return true; // speler leeft nog
-                    //}
                     Console.WriteLine("Je hebt de sleutel! Wil je de deur openen? (ja/nee)");
 
                     string antwoord = "";
@@ -91,16 +86,6 @@ namespace Testing_project.Models
                 }
             }
 
-            // Monsterkamer logica
-            //Monsters.GetRandomMonster();
-            //if (Current.HasMonster && Current.MonsterAlive && dir != Direction.North)
-            //{
-            //    Console.WriteLine( $"Het {Monsters.GetRandomMonster().Name} grijpt je aan terwijl je probeert te vluchten!");
-            //    Console.WriteLine("Je bent dood!");
-            //    return false; // speler dood, kan opnieuw starten
-            //}
-
-            // Monsterkamer logica: alleen actief als er een levend monster is
             if (Current.HasMonster && Current.MonsterAlive && dir != Direction.North)
             {
                 Console.WriteLine($"Het {GameSetup.SelectedMonster.Name} grijpt je aan terwijl je probeert te vluchten!");
@@ -137,7 +122,7 @@ namespace Testing_project.Models
             Item found = null;
             foreach (var i in Current.Items)
             {
-                if (i.weapon.ToLower() == name.ToLower())  // match by weapon name, not Id
+                if (i.Weapon.ToLower() == name.ToLower())  // match by weapon name, not Id
                 {
                     found = i;
                     break;
@@ -155,16 +140,8 @@ namespace Testing_project.Models
 
             inventory.Add(found);
             Current.RemoveItem(found.Id);  // remove by ID (works fine)
-            Console.WriteLine("Je neemt de " + found.weapon + ".");
+            Console.WriteLine("Je neemt de " + found.Weapon + ".");
 
-            ///FIX DIT 
-            //if (name == "sleutel")
-            //{
-            //    Current.Name = "";
-            //    Console.WriteLine("");
-
-            //}
-            //checken of je de sleutel al hebt
             if (Current.Items.Count == 0)
             {
                 // Alleen bij de kamer 'east'
@@ -174,7 +151,6 @@ namespace Testing_project.Models
                     Current.Name = "Lege Kamer";
                 }
             }
-            //// FIX DIT nuuuuuu
         }
 
 
@@ -188,13 +164,6 @@ namespace Testing_project.Models
 
             Monsters monster = GameSetup.SelectedMonster;
 
-            //if (!inventory.Has(GameSetup.SelectedWeapon.weapon))
-            //{
-            //    Console.WriteLine("Je hebt geen " + GameSetup.SelectedWeapon.weapon + "! Het " + monster.Name + " eet je op!");
-            //    Console.WriteLine("GAME OVER");
-            //    return false;
-            //}
-
 
             if (!inventory.HasAnyWeapon())
             {
@@ -207,8 +176,5 @@ namespace Testing_project.Models
             Console.WriteLine("Het " + monster.Name + " is verslagen!");
             return true;
         }
-
-
-
     }
 }
